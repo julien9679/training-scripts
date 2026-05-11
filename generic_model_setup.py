@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generic model setup script.
-Loads base model, applies LoRA (or DoRA), saves to {output_dir}/.
+Loads base model, applies LoRA / RS-LoRA / DoRA, saves to {output_dir}/.
 Run once per model/rank combination; the result is the checkpoint
 that generic_train.py loads for training.
 """
@@ -22,11 +22,22 @@ def main():
     parser.add_argument("--lora-r",        type=int,   default=16)
     parser.add_argument("--lora-alpha",    type=int,   default=32)
     parser.add_argument("--lora-dropout",  type=float, default=0.0)
-    parser.add_argument("--use-dora",     action="store_true",
-                        help="Use DoRA instead of standard LoRA")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--use-dora",   action="store_true",
+                        help="Use DoRA instead of LoRA")
+    group.add_argument("--use-rslora", action="store_true",
+                        help="Use RS-LoRA instead of LoRA")
     parser.add_argument("--load-in-4bit", action="store_true",
-                        help="Use DoRA instead of standard LoRA")
+                        help="Load base model in 4-bit quantisation")
     args = parser.parse_args()
+
+    if args.use_rslora:
+        adapter_type = "RS-LoRA"
+        args.lora_alpha = args.lora_r
+    elif args.use_dora:
+        adapter_type = "DoRA"
+    else:
+        adapter_type = "LoRA"
 
     print(f"Loading {args.base_model}...")
     os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True,max_split_size_mb:32"
@@ -43,7 +54,6 @@ def main():
         device_map                 = "auto",
     )
 
-    adapter_type = "DoRA" if args.use_dora else "LoRA"
     print(f"Applying {adapter_type} adapters  r={args.lora_r}  alpha={args.lora_alpha}  dropout={args.lora_dropout}...")
 
     model = FastModel.get_peft_model(
@@ -52,6 +62,7 @@ def main():
         lora_alpha    = args.lora_alpha,
         lora_dropout  = args.lora_dropout,
         use_dora      = args.use_dora,
+        use_rslora    = args.use_rslora,
         target_modules = [
             "q_proj", "k_proj", "v_proj", "o_proj",
             "gate_proj", "up_proj", "down_proj",
