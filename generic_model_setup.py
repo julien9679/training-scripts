@@ -24,6 +24,8 @@ def main():
     parser.add_argument("--lora-dropout",  type=float, default=0.0)
     parser.add_argument("--use-dora",     action="store_true",
                         help="Use DoRA instead of standard LoRA")
+    parser.add_argument("--load-in-4bit", action="store_true",
+                        help="Use DoRA instead of standard LoRA")
     args = parser.parse_args()
 
     print(f"Loading {args.base_model}...")
@@ -35,7 +37,7 @@ def main():
     model, tokenizer = FastModel.from_pretrained(
         model_name                 = args.base_model,
         max_seq_length             = args.block_size,
-        load_in_4bit               = True,
+        load_in_4bit               = args.load_in_4bit,
         use_gradient_checkpointing = "unsloth",
         dtype                      = None,
         device_map                 = "auto",
