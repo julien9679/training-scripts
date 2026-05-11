@@ -51,6 +51,8 @@ def main():
         load_in_4bit               = args.load_in_4bit,
         use_gradient_checkpointing = "unsloth",
         dtype                      = None,
+        low_cpu_mem_usage          = True,
+        offload_state_dict         = True,
         device_map                 = "auto",
     )
 

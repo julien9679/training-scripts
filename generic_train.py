@@ -94,7 +94,7 @@ def main():
         logging_steps                = 10,
         save_steps                   = 200,
         save_total_limit             = 2,
-        optim                        = "adamw_8bit",
+        optim                        = "paged_adamw_8bit",
         weight_decay                 = 0.01,
         lr_scheduler_type            = "cosine",
         max_grad_norm                = 0.3,
@@ -116,6 +116,8 @@ def main():
         load_in_4bit            = True,
         use_gradient_checkpointing = "unsloth",
         dtype                   = None,
+        low_cpu_mem_usage       = True,
+        offload_state_dict       = True,
         device_map              = "auto",
     )
     torch.cuda.empty_cache()
@@ -163,6 +165,7 @@ def main():
 
     # Train
     print("Starting training...")
+    torch.cuda.empty_cache()
     stats = trainer.train()
 
     # Save adapter
