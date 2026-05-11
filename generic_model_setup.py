@@ -22,8 +22,6 @@ def main():
     parser.add_argument("--lora-r",        type=int,   default=16)
     parser.add_argument("--lora-alpha",    type=int,   default=32)
     parser.add_argument("--lora-dropout",  type=float, default=0.0)
-    parser.add_argument("--load-in-4bit", action="store_true",
-                        help="Load base model in 4-bit quantisation")
     parser.add_argument("--use-dora",     action="store_true",
                         help="Use DoRA instead of standard LoRA")
     args = parser.parse_args()
@@ -37,7 +35,7 @@ def main():
     model, tokenizer = FastModel.from_pretrained(
         model_name                 = args.base_model,
         max_seq_length             = args.block_size,
-        load_in_4bit               = args.load_in_4bit,
+        load_in_4bit               = True,
         use_gradient_checkpointing = "unsloth",
         dtype                      = None,
         device_map                 = "auto",
@@ -64,9 +62,6 @@ def main():
 
     print(f"Saving to {args.output_dir}...")
     os.makedirs(args.output_dir, exist_ok=True)
-    # Move to CPU before saving to avoid meta-device tensor issue
-    model = model.to("cpu")
-    torch.cuda.empty_cache()
     model.save_pretrained(args.output_dir)
     tokenizer.save_pretrained(args.output_dir)
     print(f"Done. Run generic_train.py --output-dir {args.output_dir} next.")
