@@ -64,6 +64,9 @@ def main():
 
     print(f"Saving to {args.output_dir}...")
     os.makedirs(args.output_dir, exist_ok=True)
+    # Move to CPU before saving to avoid meta-device tensor issue
+    model = model.to("cpu")
+    torch.cuda.empty_cache()
     model.save_pretrained(args.output_dir)
     tokenizer.save_pretrained(args.output_dir)
     print(f"Done. Run generic_train.py --output-dir {args.output_dir} next.")
